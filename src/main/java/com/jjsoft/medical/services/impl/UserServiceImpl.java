@@ -1,7 +1,9 @@
 package com.jjsoft.medical.services.impl;
 
+import com.jjsoft.medical.dtos.PatientResponseDTO;
 import com.jjsoft.medical.dtos.UserRequestDTO;
 import com.jjsoft.medical.dtos.UserResponseDTO;
+import com.jjsoft.medical.entities.Patient;
 import com.jjsoft.medical.entities.User;
 import com.jjsoft.medical.repositories.UserRepository;
 import com.jjsoft.medical.services.UserService;
@@ -9,6 +11,10 @@ import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 @Service
 @AllArgsConstructor
@@ -31,6 +37,11 @@ public class UserServiceImpl implements UserService {
         return buildResponseDTO(savedUser);
     }
 
+    @Override
+    public UserResponseDTO getUserById(UUID id) {
+        User user = userRepository.getReferenceById(id);
+        return buildResponseDTO(user);
+    }
 
     private User buildUserFromDTO(UserRequestDTO dto) {
         User user = new User();
@@ -40,8 +51,6 @@ public class UserServiceImpl implements UserService {
         return user;
     }
 
-
-
     private User saveUser(User user) {
         return userRepository.save(user);
     }
@@ -50,6 +59,21 @@ public class UserServiceImpl implements UserService {
         return UserResponseDTO.builder()
                 .email(user.getEmail())
                 .name(user.getName())
+                .patients(buildResponseDTO(user.getPatients()))
                 .build();
+    }
+
+    private List<PatientResponseDTO> buildResponseDTO(List<Patient> patients) {
+        List<PatientResponseDTO> patientsList = new ArrayList<>(List.of());
+        patients.forEach(patient->{
+            patientsList.add(
+                    PatientResponseDTO.builder()
+                            .name(patient.getName())
+                            .birthday(patient.getBirthday())
+                            .observations(patient.getObservations())
+                            .build()
+            );
+        });
+        return patientsList;
     }
 }
